@@ -33,11 +33,11 @@
 
 /* [Label Text] */
 // Big line: material / product
-line1 = "PLA Basic";
-// Second line: colour name
-line2 = "Jade White";
-// Third line (optional): colour code, temps, date... "" to hide
-line3 = "10100";
+line1 = "PETG Basic";
+// Second line (optional): colour name, "" to hide
+line2 = "";
+// Third line (optional): Bambu colour code for reordering, "" to hide
+line3 = "";
 // Font (Liberation Sans is available on MakerWorld)
 font = "Liberation Sans:style=Bold";
 
@@ -50,10 +50,12 @@ tag_w = 28;
 base_t = 1.6;
 // Raised text height (mm)
 text_h = 0.8;
+// Min space between text and tag edge (mm)
+margin = 3;
 // Corner radius (mm)
 corner_r = 3;
-// Text size line 1 (mm)
-size1 = 7;
+// Text size line 1 (mm) - auto-shrinks if the text is too long
+size1 = 9;
 // Text size line 2 (mm)
 size2 = 5;
 // Text size line 3 (mm)
@@ -90,12 +92,16 @@ module rounded_plate(l, w, t, r) {
 
 // ---------- text ----------
 module label_text() {
+    text_x0 = (attach == "hole") ? hole_d + 4 : 0;
+    // shrink any line that would not fit (bold Liberation Sans is
+    // ~0.76 x size wide per character, measured)
+    max_w = tag_l - text_x0 - 2 * margin;
+    fit = function(str, sz) min(sz, max_w / (len(str) * 0.76));
     lines = [ for (s = [[line1, size1], [line2, size2], [line3, size3]])
-                if (len(s[0]) > 0) s ];
+                if (len(s[0]) > 0) [s[0], fit(s[0], s[1])] ];
     n = len(lines);
     spacing = 1.6;                      // gap between lines (mm)
     total = sum_sizes(lines) + spacing * (n - 1);
-    text_x0 = (attach == "hole") ? hole_d + 4 : 0;
     cx = text_x0 + (tag_l - text_x0) / 2;
     top = tag_w / 2 + total / 2;
     for (i = [0 : n - 1]) {
