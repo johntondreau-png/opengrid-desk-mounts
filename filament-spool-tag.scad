@@ -1,5 +1,5 @@
 // ============================================
-// Filament Spool Tag v1
+// Filament Spool Tag v2
 // Clip-on label for Bambu Lab refills (or any spool)
 // so you know what's on a spool after the box is gone.
 //
@@ -7,11 +7,19 @@
 //   filament (doubles as a colour swatch) and the text in a
 //   contrasting colour with the AMS - see "part" below.
 // - Attach with:
-//     "hole" - zip tie / string through the spool flange
-//              (default; fits any spool). Prints flat.
-//     "clip" - U-clip that slides over the spool flange rim.
-//              Prints standing on the clip spine so there are
-//              NO overhangs. MEASURE flange_t first.
+//     "clip" - (default) U-clip that pushes onto the edge of the
+//              spool side: the outer rim, or the edge of one of
+//              the side windows. No tools, re-usable when you swap
+//              a refill. Prints standing on the clip spine, so NO
+//              overhangs/supports.
+//     "hole" - zip tie / string / key ring through a hole. Prints flat.
+//
+// flange_t default 3.5mm = Bambu Lab reusable spool side wall
+// (two MakerWorld clip designers list 3.50 and 3.54mm). Print
+// one tag and test the fit before printing a batch.
+// AMS NOTE: the AMS rollers ride on the spool's outer rim, so a clip
+// on the rim edge may bump/jam. For spools that go in the AMS, push
+// the clip onto the edge of one of the side windows instead.
 //
 // Two-colour text (AMS): export part="body" and part="text"
 // as two STLs, import both into Bambu Studio, answer "Yes"
@@ -52,13 +60,16 @@ size2 = 5;
 size3 = 3.5;
 
 /* [Attachment] */
-attach = "hole"; // [hole, clip, none]
+attach = "clip"; // [clip, hole, none]
 // Spool flange thickness at the rim - MEASURE IT (mm)
-flange_t = 2.5;
+flange_t = 3.5;
 // Extra clearance on the clip gap (mm, negative = tighter grip)
-clip_clear = 0.15;
+clip_clear = 0.1;
 // How far the clip grips onto the flange (mm)
-clip_depth = 10;
+clip_depth = 8;
+// Clip length along the edge (mm). Short = fits a curved rim
+// (200mm spool) and the side-window edges.
+clip_len = 25;
 // Clip arm wall thickness (mm)
 clip_wall = 1.6;
 // Hole diameter for zip tie / string (mm)
@@ -107,12 +118,13 @@ function sum_sizes(lines, k) =
 // leaving a slot of width `gap` for the flange. The whole part is then
 // rotated onto the spine for printing (see bottom of file).
 module clip() {
+    x0 = (tag_l - clip_len) / 2;           // centred on the tag
     // spine standing up along the top edge
-    translate([0, tag_w, 0])
-        cube([tag_l, clip_wall, base_t + gap + clip_wall]);
+    translate([x0, tag_w, 0])
+        cube([clip_len, clip_wall, base_t + gap + clip_wall]);
     // back arm, parallel to the tag, reaching down clip_depth
-    translate([0, tag_w + clip_wall - clip_depth, base_t + gap])
-        cube([tag_l, clip_depth, clip_wall]);
+    translate([x0, tag_w + clip_wall - clip_depth, base_t + gap])
+        cube([clip_len, clip_depth, clip_wall]);
 }
 
 // ---------- tag ----------
