@@ -120,16 +120,17 @@ function sum_sizes(lines, k) =
 
 // ---------- clip ----------
 // U-clip on the top long edge, modelled with the tag lying flat (Z up):
-// a spine along the top edge plus a back arm parallel to the tag,
+// a spine along the top edge plus a back arm parallel to the tag on the
+// side AWAY from the text,
 // leaving a slot of width `gap` for the flange. The whole part is then
 // rotated onto the spine for printing (see bottom of file).
 module clip() {
     x0 = (tag_l - clip_len) / 2;           // centred on the tag
-    // spine standing up along the top edge
-    translate([x0, tag_w, 0])
+    // spine along the top edge, running from the tag down past its back
+    translate([x0, tag_w, -(gap + clip_wall)])
         cube([clip_len, clip_wall, base_t + gap + clip_wall]);
-    // back arm, parallel to the tag, reaching down clip_depth
-    translate([x0, tag_w + clip_wall - clip_depth, base_t + gap])
+    // back arm, behind the tag (text is on the front), reaching down clip_depth
+    translate([x0, tag_w + clip_wall - clip_depth, -(gap + clip_wall)])
         cube([clip_len, clip_depth, clip_wall]);
 }
 
@@ -138,7 +139,14 @@ module body() {
     difference() {
         union() {
             rounded_plate(tag_l, tag_w, base_t, corner_r);
-            if (attach == "clip") clip();
+            if (attach == "clip") {
+                clip();
+                // square off the bottom (printing) edge and run it down to
+                // the bed for the full length, so nothing beside the short
+                // clip starts printing in mid-air
+                translate([0, tag_w - corner_r, 0])
+                    cube([tag_l, corner_r + clip_wall, base_t]);
+            }
         }
         if (attach == "hole")
             translate([hole_d / 2 + 2.5, tag_w / 2, -1])
