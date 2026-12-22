@@ -200,6 +200,7 @@ OpenSCAD parametric under-desk mounts for the [OpenGrid system](https://makerwor
 > |---|---|
 > | README.md | This skill doc + catalogue |
 > | mba-m2-cradle.scad | MacBook Air M2 cradle (back_rail + side_arm) |
+> | filament-spool-tag.scad | Label tag for Bambu refill spools (material / colour / code). `attach` = clip (default, pushes onto spool side edge, `flange_t` 3.5mm for Bambu reusable spool) or hole (zip tie). `part` = body / text for two-colour AMS prints |
 >
 > ## How to Resume with Claude
 >
